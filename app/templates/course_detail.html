@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — SkillFast{% endblock %}
+
+{% block content %}
+  <a href="/">← Voltar à vitrine</a>
+  <div class="card" style="margin-top: 14px;">
+    <span class="badge">{{ course.area }} · {{ course.duration_label }} · {{ course.workload_hours }}h</span>
+    <h1>{{ course.title }}</h1>
+    <p>{{ course.summary }}</p>
+    <p><strong>Metodologia:</strong> {{ course.practical_ratio }}</p>
+    <p><strong>Ementa:</strong> {{ course.syllabus }}</p>
+
+    {% if course.preview_video_url %}
+      <h3>Aula Experimental / Prévia</h3>
+      <iframe width="100%" height="320" src="{{ course.preview_video_url }}" frameborder="0" allowfullscreen></iframe>
+    {% endif %}
+
+    <hr style="margin: 20px 0; border: none; border-top: 1px solid #e2e8f0;" />
+
+    <h2>Inscrição e Pagamento ({{ "%.2f"|format(course.price_mzn) }} MZN)</h2>
+    <form action="/inscrever/{{ course.id }}" method="post">
+      <label>Nome completo</label>
+      <input type="text" name="student_name" required placeholder="Ex.: Ana Maposse" />
+
+      <label>E-mail do aluno (usado para acessar o curso e o progresso)</label>
+      <input type="email" name="student_email" required placeholder="ana@exemplo.com" />
+
+      <label>Método de pagamento</label>
+      <select name="payment_method" required>
+        <option value="mpesa">M-Pesa</option>
+        <option value="emola">e-Mola</option>
+        <option value="card">Cartão (Débito / Crédito)</option>
+        <option value="manual">Comprovativo / Liberação Manual</option>
+      </select>
+
+      <label>Referência / Número de transação (opcional)</label>
+      <input type="text" name="payment_reference" placeholder="Ex.: MPESA-84XXXXXXX" />
+
+      <p style="font-size: 13px; color: #64748b;">
+        A inscrição é registada como <strong>pendente</strong> até confirmação do pagamento
+        (via webhook do provedor ou liberação manual no painel administrativo).
+      </p>
+
+      <button class="btn" type="submit">Confirmar Inscrição e Ir para o Curso</button>
+    </form>
+  </div>
+{% endblock %}

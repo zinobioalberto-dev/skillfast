@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Configurar Avaliação: {{ course.title }} — SkillFast{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0;">Configurar Avaliação: {{ course.title }}</h1>
+    <p style="margin:4px 0 0; color:var(--muted);">Área: {{ course.area }}</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/facilitador/cursos">Voltar</a>
+</div>
+
+{% if not evaluation %}
+<div class="card" style="margin-bottom:20px; background:#fffbeb; border-color:#fcd34d;">
+  <h3 style="margin:0 0 10px; color:#92400e;">💡 Carregar modelo do guia</h3>
+  <p style="margin:0 0 10px; color:#92400e; font-size:0.9rem;">
+    Existe um guia de avaliação salvo em <code>skillfast_plataforma/app/materials/99-guia-avaliacao-facilitador{{ '-' + course.slug if guide.gate_criteria else '' }}.md</code>.
+  </p>
+  <form action="/facilitador/cursos/{{ course.id }}/avaliacao/salvar" method="post">
+    <input type="hidden" name="gate_criteria" value="{{ guide.gate_criteria | e }}" />
+    <input type="hidden" name="rubric" value="{{ guide.rubric | e }}" />
+    <input type="hidden" name="proficiency_scale" value="{{ guide.proficiency_scale | e }}" />
+    <button class="btn" type="submit">Carregar Modelo Padrão</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 style="margin:0 0 14px;">{% if evaluation %}Editar{% else %}Nova{% endif %} Configuração de Avaliação</h2>
+  <form action="/facilitador/cursos/{{ course.id }}/avaliacao/salvar" method="post">
+    
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">1. Critérios Eliminatórios (Gate Obrigatório)</legend>
+      <textarea name="gate_criteria" rows="8" style="width:100%; font-family:monospace; font-size:0.85rem;"
+        placeholder="Liste os critérios de passa/não passa...">{{ evaluation.gate_criteria if evaluation else guide.gate_criteria }}</textarea>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Critérios que, se falhados, impedem a aprovação independentemente da pontuação.</p>
+    </fieldset>
+
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">2. Rubrica de Avaliação (Tabela Markdown)</legend>
+      <textarea name="rubric" rows="10" style="width:100%; font-family:monospace; font-size:0.85rem;"
+        placeholder="| Dimensão | Critérios Observáveis | Peso |
+| :--- | :--- | :---: |
+| Execução prática | Checklist de abertura, fluxo... | 40% |
+| Precisão documental | Conciliação, sangrias... | 25% |
+| Comunicação | Verificação firme, resposta a reclamações | 20% |
+| Dupla e prestação | Entrega no prazo, auto-correção | 15% |">{{ evaluation.rubric if evaluation else guide.rubric }}</textarea>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Use tabela Markdown. As dimensões serão extraídas automaticamente para o formulário de avaliação.</p>
+    </fieldset>
+
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">3. Escala de Proficiência</legend>
+      <textarea name="proficiency_scale" rows="6" style="width:100%; font-family:monospace; font-size:0.85rem;"
+        placeholder="* 85–100 + Gate OK: Autónomo
+* 70–84 + Gate OK: Apto supervisionado
+* < 70 ou Gate falhado: Em treino (plano corretivo + reavaliação)">{{ evaluation.proficiency_scale if evaluation else guide.proficiency_scale }}</textarea>
+      <p style="font-size:12px; color:var(--muted); margin-top:4px;">Defina os níveis e faixas de pontuação.</p>
+    </fieldset>
+
+    <button class="btn" type="submit" style="margin-top:12px;">Salvar Configuração</button>
+  </form>
+</div>
+
+{% if rubric_dims %}
+<div class="card" style="margin-top:20px;">
+  <h3 style="margin:0 0 10px;">Dimensões Detectadas na Rubrica</h3>
+  <ul>
+    {% for dim in rubric_dims %}
+    <li><strong>{{ dim.name }}</strong> — {{ dim.criteria }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

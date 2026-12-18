@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Painel Admin — SkillFast{% endblock %}
+
+{% block content %}
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px;">
+      <div>
+        <h1 style="margin:0;">Painel Administrativo</h1>
+        <p style="margin:4px 0 0; color:var(--muted);">Gestão de cursos, módulos, aulas, matrículas e comunicados.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/facilitador/cursos">Painel do Facilitador</a>
+      <a class="btn btn-secondary btn-sm" href="/admin/exportar-progresso.csv">Exportar Progresso (CSV)</a>
+    </div>
+
+  <div class="grid-3" style="margin-bottom:22px;">
+    <div class="card" style="margin:0;">
+      <div style="color:var(--muted); font-size:0.88rem;">Cursos Ativos</div>
+      <div style="font-size:1.8rem; font-weight:800; color:var(--primary-dark);">{{ courses|length }}</div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div style="color:var(--muted); font-size:0.88rem;">Matrículas Pendentes</div>
+      <div style="font-size:1.8rem; font-weight:800; color:#d97706;">{{ pending_count or 0 }}</div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div style="color:var(--muted); font-size:0.88rem;">Progresso Médio</div>
+      <div style="font-size:1.8rem; font-weight:800; color:#16a34a;">{{ avg_progress or 0 }}%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 14px;">Matrículas e Progresso dos Alunos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Aluno</th>
+          <th>Curso</th>
+          <th>Pagamento</th>
+          <th>Estado</th>
+          <th>Progresso</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><strong>{{ row.enrollment.student_name }}</strong><br><small style="color:var(--muted);">{{ row.enrollment.student_email }}</small></td>
+            <td>{{ row.course.title if row.course else row.enrollment.course_id }}</td>
+            <td>{{ row.enrollment.payment_method|upper }}</td>
+            <td>
+              {% if row.enrollment.status == "active" %}
+                <span class="meta-pill pill-success">Ativa</span>
+              {% else %}
+                <span class="meta-pill pill-warning">Pendente</span>
+              {% endif %}
+            </td>
+            <td>{{ row.percent }}%</td>
+            <td>
+              {% if row.enrollment.status != "active" %}
+                <form action="/admin/matriculas/{{ row.enrollment.id }}/ativar" method="post">
+                  <button class="btn btn-sm" type="submit">Ativar</button>
+                </form>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" style="text-align:center; color:var(--muted);">Sem matrículas registadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 style="margin:0 0 10px;">Novo Curso</h2>
+      <form action="/admin/cursos" method="post">
+        <label>Título</label>
+        <input type="text" name="title" required placeholder="Ex.: Barbearia Prática" />
+        <label>Área</label>
+        <input type="text" name="area" required placeholder="Ex.: Estética" />
+        <label>Duração</label>
+        <input type="text" name="duration_label" required placeholder="Ex.: 2 semanas" />
+        <label>Carga horária (h)</label>
+        <input type="number" name="workload_hours" required min="1" />
+        <label>Preço (MT)</label>
+        <input type="number" name="price_mzn" step="0.01" required />
+        <label>Resumo</label>
+        <textarea name="summary" rows="2" required></textarea>
+        <label>Ementa</label>
+        <textarea name="syllabus" rows="2" required></textarea>
+        <button class="btn" type="submit" style="margin-top:12px;">Criar Curso</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px;">Enviar Aviso</h2>
+      <form action="/admin/avisos" method="post">
+        <label>Título do aviso</label>
+        <input type="text" name="title" required placeholder="Ex.: Novas turmas abertas" />
+        <label>Mensagem</label>
+        <textarea name="message" rows="3" required></textarea>
+        <label>Curso (deixe vazio para todos)</label>
+        <select name="course_id">
+          <option value="">Todos os cursos</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.title }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn" type="submit" style="margin-top:12px;">Publicar Aviso</button>
+      </form>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;" />
+
+      <h2 style="margin:0 0 10px;">Adicionar Módulo + Avaliação</h2>
+      <form action="/admin/modulos" method="post">
+        <label>Curso</label>
+        <select name="course_id" required>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.title }}</option>
+          {% endfor %}
+        </select>
+        <label>Título do módulo</label>
+        <input type="text" name="title" required />
+        <label>Pergunta do questionário</label>
+        <input type="text" name="quiz_question" required />
+        <label>Opções (separadas por ||)</label>
+        <input type="text" name="quiz_options" required placeholder="Opção correta||Opção 2||Opção 3" />
+        <label>Índice da opção correta (0, 1, 2...)</label>
+        <input type="number" name="quiz_correct_index" value="0" min="0" required />
+        <button class="btn" type="submit" style="margin-top:12px;">Criar Módulo</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 20px;">
+    <h2 style="margin:0 0 14px;">Editar Preços dos Cursos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Preço atual (MT)</th>
+          <th>Novo preço</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr>
+            <td>{{ c.title }}</td>
+            <td>{{ "{:,.2f}".format(c.price_mzn).replace(",", ".") }}</td>
+            <td colspan="2">
+              <form action="/admin/cursos/{{ c.id }}/preco" method="post" style="display:flex; gap:8px; align-items:center;">
+                <input type="number" step="0.01" name="price_mzn" value="{{ "%.2f"|format(c.price_mzn) }}" style="margin:0; width:140px;" />
+                <button class="btn btn-sm" type="submit">Atualizar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" style="text-align:center; color:var(--muted);">Sem cursos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid" style="margin-top: 20px;">
+    <div class="card">
+      <h2 style="margin:0 0 10px;">Upload de Livro (PDF/Markdown)</h2>
+      {% for c in courses %}
+        <form action="/admin/cursos/{{ c.id }}/livro" method="post" enctype="multipart/form-data" style="margin-bottom: 12px;">
+          <label><strong>{{ c.title }}</strong></label>
+          <input type="file" name="file" accept=".pdf,.md" required />
+          <button class="btn btn-sm" type="submit">Enviar Livro</button>
+        </form>
+      {% endfor %}
+      <p style="font-size: 13px; color: var(--muted); margin-top:8px;">O ficheiro é guardado em <code>app/materials/</code> e fica disponível na área do aluno.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px;">Adicionar Aula (Vídeo Externo)</h2>
+      <form action="/admin/aulas" method="post">
+        <label>Módulo</label>
+        <select name="module_id" required>
+          {% for m in modules %}
+            <option value="{{ m.id }}">{{ m.title }} ({{ m.course.title if m.course else m.course_id }})</option>
+          {% endfor %}
+        </select>
+        <label>Título da aula</label>
+        <input type="text" name="title" required placeholder="Ex.: Aula 3: Execução em caso real" />
+        <label>Provedor de vídeo externo</label>
+        <select name="video_provider">
+          <option value="vimeo">Vimeo</option>
+          <option value="youtube_unlisted">YouTube (não listado)</option>
+          <option value="cloudflare_stream">Cloudflare Stream</option>
+          <option value="external">Outro embed externo</option>
+        </select>
+        <label>URL de embed do vídeo</label>
+        <input type="url" name="external_video_url" required placeholder="https://player.vimeo.com/video/..." />
+        <label>Tarefa prática do aluno</label>
+        <textarea name="practical_task" rows="2" required placeholder="Descreva o exercício prático da aula"></textarea>
+        <button class="btn" type="submit" style="margin-top:12px;">Adicionar Aula</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Relatório de Avaliação: {{ course.title }} — SkillFast{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0;">Relatório de Avaliação</h1>
+    <p style="margin:4px 0 0; color:var(--muted);">{{ course.title }} — {{ course.area }}</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/facilitador/cursos">Voltar</a>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid-3" style="margin-bottom:22px;">
+  <div class="card" style="margin:0;">
+    <div style="color:var(--muted); font-size:0.88rem;">Total Avaliado</div>
+    <div style="font-size:1.8rem; font-weight:800; color:var(--primary-dark);">{{ stats.total }}</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div style="color:var(--muted); font-size:0.88rem;">Média de Pontuação</div>
+    <div style="font-size:1.8rem; font-weight:800; color:#16a34a;">{{ stats.avg_score }}/100</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div style="color:var(--muted); font-size:0.88rem;">Gate Aprovado</div>
+    <div style="font-size:1.8rem; font-weight:800; color:#2563eb;">{{ stats.gate_passed }} / {{ stats.total }}</div>
+  </div>
+</div>
+
+<div class="grid-3" style="margin-bottom:22px;">
+  <div class="card" style="margin:0; border-left:4px solid #10b981;">
+    <div style="color:#065f46; font-size:0.88rem;">Autónomo</div>
+    <div style="font-size:1.5rem; font-weight:800; color:#065f46;">{{ stats.autonomo }} ({{ "%.0f"|format(stats.autonomo/stats.total*100) if stats.total > 0 else 0 }}%)</div>
+  </div>
+  <div class="card" style="margin:0; border-left:4px solid #f59e0b;">
+    <div style="color:#92400e; font-size:0.88rem;">Apto Supervisionado</div>
+    <div style="font-size:1.5rem; font-weight:800; color:#92400e;">{{ stats.apto }} ({{ "%.0f"|format(stats.apto/stats.total*100) if stats.total > 0 else 0 }}%)</div>
+  </div>
+  <div class="card" style="margin:0; border-left:4px solid #ef4444;">
+    <div style="color:#991b1b; font-size:0.88rem;">Em Treino</div>
+    <div style="font-size:1.5rem; font-weight:800; color:#991b1b;">{{ stats.em_treino }} ({{ "%.0f"|format(stats.em_treino/stats.total*100) if stats.total > 0 else 0 }}%)</div>
+  </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="card">
+  <h2 style="margin:0 0 14px;">Avaliações Detalhadas</h2>
+  {% if submissions %}
+  <table>
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Facilitador</th>
+        <th>Data</th>
+        <th>Gate</th>
+        <th>Dimensões</th>
+        <th>Total</th>
+        <th>Nível</th>
+        <th>Ajuste de Processo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sub in submissions %}
+      <tr>
+        <td>
+          <strong>{{ sub.student_name }}</strong><br>
+          <small style="color:var(--muted);">{{ sub.student_email }}</small>
+        </td>
+        <td>{{ sub.facilitator_name }}</td>
+        <td>{{ sub.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>
+          {% if sub.gate_passed %}
+            <span class="meta-pill pill-success">Passou</span>
+          {% else %}
+            <span class="meta-pill pill-danger">Falhou</span>
+          {% endif %}
+        </td>
+        <td>
+          {% set scores = sub.rubric_scores | from_json if sub.rubric_scores else {} %}
+          {% for dim, score in scores.items() %}
+            <div style="font-size:0.8rem;">{{ dim }}: <strong>{{ score }}</strong></div>
+          {% endfor %}
+        </td>
+        <td><strong>{{ sub.total_score }}/100</strong></td>
+        <td>
+          {% if sub.proficiency_level == "Autónomo" %}
+            <span class="meta-pill" style="background:#d1fae5; color:#065f46;">{{ sub.proficiency_level }}</span>
+          {% elif sub.proficiency_level == "Apto supervisionado" %}
+            <span class="meta-pill" style="background:#fef3c7; color:#92400e;">{{ sub.proficiency_level }}</span>
+          {% else %}
+            <span class="meta-pill" style="background:#fee2e2; color:#991b1b;">{{ sub.proficiency_level }}</span>
+          {% endif %}
+        </td>
+        <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ sub.process_adjustments or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="text-align:center; color:var(--muted); padding:20px;">Nenhuma avaliação realizada ainda.</p>
+  {% endif %}
+</div>
+
+<!-- Export -->
+<div class="card" style="margin-top:20px;">
+  <h3 style="margin:0 0 10px;">Exportar</h3>
+  <a class="btn btn-secondary btn-sm" href="/facilitador/cursos/{{ course.id }}/relatorio.csv">Baixar CSV</a>
+</div>
+{% endblock %}

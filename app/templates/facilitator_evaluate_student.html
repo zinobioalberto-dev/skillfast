@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Avaliar {{ enrollment.student_name }} — {{ course.title }} — SkillFast{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0;">Avaliar Aluno</h1>
+    <p style="margin:4px 0 0; color:var(--muted);">{{ course.title }} — {{ enrollment.student_name }} ({{ enrollment.student_email }})</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/facilitador/cursos/{{ course.id }}/avaliacao">Voltar</a>
+</div>
+
+{% if existing %}
+<div class="card" style="margin-bottom:20px; background:#ecfdf5; border-color:#10b981;">
+  <h3 style="margin:0 0 10px; color:#065f46;">✅ Já avaliado anteriormente</h3>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; font-size:0.9rem;">
+    <div><strong>Data:</strong> {{ existing.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+    <div><strong>Facilitador:</strong> {{ existing.facilitator_name }}</div>
+    <div><strong>Gate:</strong> {% if existing.gate_passed %}<span class="meta-pill pill-success">Passou</span>{% else %}<span class="meta-pill pill-danger">Falhou</span>{% endif %}</div>
+    <div><strong>Total:</strong> {{ existing.total_score }}/100</div>
+    <div><strong>Nível:</strong> {{ existing.proficiency_level }}</div>
+  </div>
+  <p style="margin:12px 0 0; font-size:0.85rem; color:var(--muted);">Submeter novamente substituirá a avaliação anterior.</p>
+{% endif %}
+
+<div class="card">
+  <h2 style="margin:0 0 14px;">Formulário de Avaliação Prática</h2>
+  
+  <form action="/facilitador/cursos/{{ course.id }}/avaliar/{{ enrollment.id }}" method="post">
+    <input type="hidden" name="facilitator_name" value="{{ user.name }}" />
+    <input type="hidden" name="facilitator_email" value="{{ user.email }}" />
+
+    <!-- Dados do Facilitador -->
+    <fieldset style="border:none; margin-bottom:20px; padding:12px; background:var(--bg-soft); border-radius:8px;">
+      <legend style="font-weight:600; margin-bottom:8px;">Identificação do Facilitador</legend>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+        <div>
+          <label>Nome do Facilitador</label>
+          <input type="text" name="facilitator_name" value="{{ user.name }}" required />
+        </div>
+        <div>
+          <label>Email do Facilitador</label>
+          <input type="email" name="facilitator_email" value="{{ user.email }}" required />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Gate Criteria -->
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">1. Critérios Eliminatórios (Gate) — <span style="font-weight:normal; color:var(--muted);">Passa / Não Passa</span></legend>
+      <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:12px; margin-bottom:12px;">
+        <pre style="white-space:pre-wrap; font-family:inherit; font-size:0.85rem; margin:0; color:#991b1b;">{{ evaluation.gate_criteria }}</pre>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" name="gate_passed" value="true" {% if existing and existing.gate_passed %}checked{% endif %} />
+          <span>Gate APROVADO (todos os critérios eliminatórios cumpridos)</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- Rubric Scoring -->
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">2. Rubrica de Avaliação (0–100 por dimensão)</legend>
+      
+      {% for dim in rubric_dims %}
+      <div style="border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:16px; background:var(--bg-soft);">
+        <div style="font-weight:600; margin-bottom:4px;">{{ dim.name }}</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">{{ dim.criteria }}</div>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="radio" name="score_{{ dim.name | replace(' ', '_') | replace('/', '_') }}" value="0" required />
+            0 — Insuficiente
+          </label>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="radio" name="score_{{ dim.name | replace(' ', '_') | replace('/', '_') }}" value="25" />
+            25 — Parcial
+          </label>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="radio" name="score_{{ dim.name | replace(' ', '_') | replace('/', '_') }}" value="50" />
+            50 — Básico
+          </label>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="radio" name="score_{{ dim.name | replace(' ', '_') | replace('/', '_') }}" value="75" />
+            75 — Bom
+          </label>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="radio" name="score_{{ dim.name | replace(' ', '_') | replace('/', '_') }}" value="100" />
+            100 — Excelente
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <!-- Proficiency Level -->
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">3. Nível de Proficiência Final</legend>
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:12px; margin-bottom:12px;">
+        <pre style="white-space:pre-wrap; font-family:inherit; font-size:0.85rem; margin:0; color:#166534;">{{ evaluation.proficiency_scale }}</pre>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="radio" name="proficiency_level" value="Autónomo" required {% if existing and existing.proficiency_level == "Autónomo" %}checked{% endif %} />
+          <span><strong>Autónomo</strong> — Executa com autonomia total, sem supervisão necessária</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="radio" name="proficiency_level" value="Apto supervisionado" {% if existing and existing.proficiency_level == "Apto supervisionado" %}checked{% endif %} />
+          <span><strong>Apto supervisionado</strong> — Executa bem mas requer supervisão pontual</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="radio" name="proficiency_level" value="Em treino" {% if existing and existing.proficiency_level == "Em treino" %}checked{% endif %} />
+          <span><strong>Em treino</strong> — Necessita plano corretivo e reavaliação prática</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- Process Adjustments -->
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">4. Ajuste de Processo / Observações</legend>
+      <textarea name="process_adjustments" rows="3" style="width:100%;" placeholder="Registre ajustes de processo, pontos de atenção, recomendações para próxima turma...">{{ existing.process_adjustments if existing else '' }}</textarea>
+    </fieldset>
+
+    <!-- Notes -->
+    <fieldset style="border:none; margin-bottom:20px;">
+      <legend style="font-weight:600; margin-bottom:8px;">5. Notas Adicionais</legend>
+      <textarea name="notes" rows="3" style="width:100%;" placeholder="Comentários livres do facilitador...">{{ existing.notes if existing else '' }}</textarea>
+    </fieldset>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <button class="btn" type="submit">Salvar Avaliação</button>
+      <a class="btn btn-secondary" href="/facilitador/cursos/{{ course.id }}/avaliacao">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

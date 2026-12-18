@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Validação de Certificado — {{ code }}{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Validação de Certificado</h1>
+    {% if cert %}
+      <span class="badge">✓ Certificado Válido</span>
+      <p><strong>Código:</strong> {{ cert.code }}</p>
+      <p><strong>Aluno:</strong> {{ cert.student_name }}</p>
+      <p><strong>Curso:</strong> {{ course.title if course else cert.course_id }}</p>
+      <p><strong>Aproveitamento:</strong> {{ cert.score }}%</p>
+      <p><a class="btn" href="{{ cert.pdf_path }}" target="_blank">Abrir Certificado em PDF</a></p>
+    {% else %}
+      <div class="alert">Código <strong>{{ code }}</strong> não encontrado na base de certificados.</div>
+    {% endif %}
+  </div>
+{% endblock %}

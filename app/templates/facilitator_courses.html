@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Avaliações do Facilitador — SkillFast{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:20px;">
+  <div>
+    <h1 style="margin:0;">Painel do Facilitador</h1>
+    <p style="margin:4px 0 0; color:var(--muted);">Configurar e aplicar avaliações práticas por curso.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin:0 0 14px;">Cursos com Avaliação</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Curso</th>
+        <th>Área</th>
+        <th>Configurado</th>
+        <th>Avaliações Realizadas</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in courses %}
+      <tr>
+        <td><strong>{{ item.course.title }}</strong></td>
+        <td>{{ item.course.area }}</td>
+        <td>
+          {% if item.has_evaluation %}
+            <span class="meta-pill pill-success">Sim</span>
+          {% else %}
+            <span class="meta-pill pill-warning">Não</span>
+          {% endif %}
+        </td>
+        <td>{{ item.submissions_count }}</td>
+        <td>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-sm" href="/facilitador/cursos/{{ item.course.id }}/avaliacao">
+              {% if item.has_evaluation %}Editar Configuração{% else %}Configurar Avaliação{% endif %}
+            </a>
+            {% if item.has_evaluation %}
+            <a class="btn btn-sm" href="/facilitador/cursos/{{ item.course.id }}/avaliar">Avaliar Alunos</a>
+            <a class="btn btn-sm btn-secondary" href="/facilitador/cursos/{{ item.course.id }}/relatorio">Ver Relatório</a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center; color:var(--muted);">Sem cursos cadastrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

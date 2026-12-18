@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SkillFast — Cursos Práticos{% endblock %}</title>
+  <style>
+    :root { --muted: #64748b; --primary: #0284c7; --primary-dark: #0369a1; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f5f7fa; color: #1e293b; }
+    header { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-weight: 500; }
+    header a:hover { color: #38bdf8; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; align-items: start; }
+    .grid.align-top .card { height: auto; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; height: 100%; margin-bottom: 18px; }
+    .card-footer { margin-top: auto; padding-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content; }
+    .meta-pill { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content; }
+    .pill-success { background: #dcfce7; color: #166534; }
+    .pill-warning { background: #fef3c7; color: #92400e; }
+    .btn { display: inline-block; background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #0369a1; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 20px; }
+    .filter-btn { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-weight: 500; }
+    .filter-btn.active, .filter-btn:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .kpi span { display: block; font-size: 13px; color: #64748b; }
+    .kpi strong { display: block; font-size: 24px; color: #0f172a; margin-top: 4px; }
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 14px; overflow: hidden; margin: 10px 0; }
+    .progress-bar { background: #16a34a; height: 100%; transition: width 0.25s ease; }
+    input, select, textarea { width: 100%; padding: 9px 12px; margin: 6px 0 14px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
+    th { background: #f1f5f9; }
+    .alert { background: #fef9c3; border-left: 4px solid #eab308; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+    .alert.error { background: #fee2e2; border-left-color: #dc2626; }
+    footer { text-align: center; color: #64748b; font-size: 13px; padding: 30px 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img src="/static/logo.png" alt="SkillFast" style="height:40px; width:auto;" />
+      <div><strong>⚡ SkillFast</strong> · Cursos Práticos (70% Prático / 30% Teórico)</div>
+    </div>
+    <nav>
+      <a href="/">Vitrine</a>
+      <a href="/validar">Validar Certificado</a>
+      <a href="/login">Entrar</a>
+      <a href="/admin">Painel Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    SkillFast — Formação livre prática · Certificados verificáveis por código único (não substituem diploma universitário).
+  </footer>
+</body>
+</html>
